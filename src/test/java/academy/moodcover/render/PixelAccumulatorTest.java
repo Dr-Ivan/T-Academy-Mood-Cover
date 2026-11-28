@@ -79,6 +79,7 @@ class PixelAccumulatorTest {
                 symmetryLevel,
                 1,
                 List.of(new AffineTransformation(0.0, 0.0, 0.5, 0.0, 0.0, 0.0)),
-                List.of(new WeightedVariation(Variation.HORSESHOE, 1.0)));
+                List.of(new WeightedVariation(Variation.HORSESHOE, 1.0)),
+                Palette.WARM);
     }
 }

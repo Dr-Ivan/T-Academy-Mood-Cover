@@ -9,6 +9,7 @@ import academy.moodcover.geometry.Variation;
 import academy.moodcover.geometry.WeightedVariation;
 import academy.moodcover.io.PngWriter;
 import academy.moodcover.render.FlameRenderer;
+import academy.moodcover.render.Palette;
 import academy.moodcover.render.RenderConfig;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
@@ -113,7 +114,8 @@ class RendererTest {
                         new AffineTransformation(0.5, 0.0, -0.25, 0.0, 0.5, -0.25),
                         new AffineTransformation(0.5, 0.0, 0.25, 0.0, 0.5, -0.25),
                         new AffineTransformation(0.5, 0.0, 0.0, 0.0, 0.5, 0.25)),
-                List.of(new WeightedVariation(Variation.SINUSOIDAL, 1.0)));
+                List.of(new WeightedVariation(Variation.SINUSOIDAL, 1.0)),
+                Palette.WARM);
     }
 
     private static int[] pixels(BufferedImage image) {
