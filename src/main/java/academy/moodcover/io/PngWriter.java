@@ -15,12 +15,16 @@ public final class PngWriter {
 
     private PngWriter() {}
 
-    public static void write(BufferedImage image, Path output) throws IOException {
-        Path target = output.toAbsolutePath();
-        Path fileName = target.getFileName();
+    public static void validateOutputPath(Path output) {
+        Path fileName = output.getFileName();
         if (fileName == null || !fileName.toString().endsWith(".png")) {
             throw new IllegalArgumentException("Имя файла должно заканчиваться на .png");
         }
+    }
+
+    public static void write(BufferedImage image, Path output) throws IOException {
+        Path target = output.toAbsolutePath();
+        validateOutputPath(target);
         if (Files.isDirectory(target)) {
             throw new IOException("Путь к PNG указывает на каталог " + target);
         }
