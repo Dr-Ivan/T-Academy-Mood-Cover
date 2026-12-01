@@ -1,6 +1,7 @@
 package academy.moodcover.render;
 
 import academy.moodcover.geometry.Point;
+import java.util.concurrent.CancellationException;
 import java.util.function.IntConsumer;
 import java.util.function.ObjDoubleConsumer;
 import java.util.random.RandomGenerator;
@@ -28,18 +29,28 @@ final class ChaosGame {
     }
 
     void generate(RandomGenerator random, ObjDoubleConsumer<Point> onSample, @Nullable IntConsumer onProgress) {
+        generate(config.iterationCount(), random, onSample, onProgress);
+    }
+
+    void generate(
+            int iterations,
+            RandomGenerator random,
+            ObjDoubleConsumer<Point> onSample,
+            @Nullable IntConsumer onProgress) {
         var affines = config.affineTransformations();
         int affineCount = affines.size();
         Point point = randomPoint(random);
         double palettePosition = PALETTE_MIDPOINT;
 
-        int iterations = config.iterationCount();
         int progressPercent = PROGRESS_INTERVAL_PERCENT;
         int nextProgressStep = onProgress != null && iterations >= MIN_PROGRESS_ITERATIONS
                 ? progressStep(iterations, progressPercent)
                 : iterations;
 
         for (int step = -WARMUP_STEPS; step < iterations; step++) {
+            if (Thread.currentThread().isInterrupted()) {
+                throw new CancellationException("Генерация прервана");
+            }
             if (step == nextProgressStep && onProgress != null) {
                 onProgress.accept(progressPercent);
                 progressPercent += PROGRESS_INTERVAL_PERCENT;
