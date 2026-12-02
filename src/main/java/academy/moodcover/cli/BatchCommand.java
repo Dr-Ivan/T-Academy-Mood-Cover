@@ -38,11 +38,7 @@ final class BatchCommand implements Callable<Integer> {
         var commandLine = Objects.requireNonNull(spec).commandLine();
         RenderRequest request;
         try {
-            var parent = commandLine.getParent();
-            var parentParseResult = parent == null ? null : parent.getParseResult();
-            if (parentParseResult != null && !parentParseResult.matchedOptions().isEmpty()) {
-                throw new IllegalArgumentException("Параметры серии указываются после batch");
-            }
+            RenderCommand.requireSubcommandOptions(commandLine, "Параметры серии указываются после batch");
 
             if (count <= 0) {
                 throw new IllegalArgumentException("--count должен быть больше нуля");
