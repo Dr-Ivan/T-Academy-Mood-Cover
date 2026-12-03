@@ -32,6 +32,7 @@ final class ChaosGame {
         int affineCount = affines.size();
         Point point = randomPoint(random);
         double palettePosition = PALETTE_MIDPOINT;
+        int warmupRemaining = WARMUP_STEPS;
 
         int iterations = config.iterationCount();
         int progressPercent = PROGRESS_INTERVAL_PERCENT;
@@ -50,13 +51,16 @@ final class ChaosGame {
             if (!Double.isFinite(next.x()) || !Double.isFinite(next.y())) {
                 point = randomPoint(random);
                 palettePosition = PALETTE_MIDPOINT;
+                warmupRemaining = WARMUP_STEPS;
                 continue;
             }
 
             point = next;
             double targetPosition = affineCount == 1 ? PALETTE_MIDPOINT : (double) selected / (affineCount - 1);
             palettePosition = (palettePosition + targetPosition) / 2.0;
-            if (step >= 0) {
+            if (warmupRemaining > 0) {
+                warmupRemaining--;
+            } else {
                 onSample.accept(point, palettePosition);
             }
         }
