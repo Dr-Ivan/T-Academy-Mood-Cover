@@ -1,0 +1,48 @@
+{
+  "preset": "focus",
+  "width": 1920,
+  "height": 1080,
+  "iterations": 10000000,
+  "seed": 5,
+  "threads": 1,
+  "output": "build/focus-cover.png",
+  "palette": "cold",
+  "gamma": 2.5,
+  "symmetryLevel": 10,
+  "functions": [
+    {
+      "name": "sinusoidal",
+      "weight": 1.0
+    },
+    {
+      "name": "horseshoe",
+      "weight": 0.35
+    }
+  ],
+  "affineParams": [
+    {
+      "a": 0.66,
+      "b": 0.0,
+      "c": -0.22,
+      "d": 0.0,
+      "e": 0.52,
+      "f": 0.05
+    },
+    {
+      "a": 0.66,
+      "b": 0.0,
+      "c": 0.22,
+      "d": 0.0,
+      "e": 0.52,
+      "f": -0.05
+    },
+    {
+      "a": 0.35,
+      "b": -0.28,
+      "c": 0.0,
+      "d": 0.28,
+      "e": 0.35,
+      "f": 0.16
+    }
+  ]
+}
