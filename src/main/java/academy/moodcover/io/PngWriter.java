@@ -22,12 +22,18 @@ public final class PngWriter {
         }
     }
 
-    public static void write(BufferedImage image, Path output) throws IOException {
+    /** Отклоняет каталог в качестве выходного файла. */
+    public static void rejectDirectoryTarget(Path output) throws IOException {
         Path target = output.toAbsolutePath();
-        validateOutputPath(target);
         if (Files.isDirectory(target)) {
             throw new IOException("Путь к PNG указывает на каталог " + target);
         }
+    }
+
+    public static void write(BufferedImage image, Path output) throws IOException {
+        Path target = output.toAbsolutePath();
+        validateOutputPath(target);
+        rejectDirectoryTarget(target);
 
         Path directory = Files.createDirectories(Objects.requireNonNull(target.getParent()));
         Path temporary = Files.createTempFile(directory, ".moodcover-", ".tmp");

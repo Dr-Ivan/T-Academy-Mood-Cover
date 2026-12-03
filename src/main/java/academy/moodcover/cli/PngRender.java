@@ -25,22 +25,26 @@ final class PngRender {
     }
 
     static int renderAndWrite(RenderRequest request, PrintWriter errors) {
-        var config = request.renderConfig();
-        LOG.info(
-                "Рендер {}x{}, {} итераций, seed={}",
-                config.width(),
-                config.height(),
-                config.iterationCount(),
-                request.seed());
-        var image = new FlameRenderer()
-                .render(config, new SplittableRandom(request.seed()), percent -> LOG.info("Генерация {}%", percent));
-        LOG.info("Запись PNG в {}", request.output());
-
+        var output = request.output();
         try {
-            PngWriter.write(image, request.output());
+            PngWriter.rejectDirectoryTarget(output);
+            var config = request.renderConfig();
+            LOG.info(
+                    "Рендер {}x{}, {} итераций, seed={}",
+                    config.width(),
+                    config.height(),
+                    config.iterationCount(),
+                    request.seed());
+            var image = new FlameRenderer()
+                    .render(
+                            config,
+                            new SplittableRandom(request.seed()),
+                            percent -> LOG.info("Генерация {}%", percent));
+            LOG.info("Запись PNG в {}", output);
+            PngWriter.write(image, output);
             return ExitCode.OK;
         } catch (IOException e) {
-            errors.println("Error: не удалось записать PNG в " + request.output() + ". " + e.getMessage());
+            errors.println("Error: не удалось записать PNG в " + output + ". " + e.getMessage());
             return ExitCode.SOFTWARE;
         }
     }
