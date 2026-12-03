@@ -47,9 +47,10 @@ class ChaosGameTest {
     @DisplayName("После неконечной точки траектория возобновляется из новой точки и цвета")
     void restartsPointAndColorAfterNonFiniteStep() {
         var overflow = new AffineTransformation(Double.MAX_VALUE, 0.0, Double.MAX_VALUE, 0.0, 0.0, 0.0);
-        var game = game(2, TOWARD_ONE, overflow);
+        var game = game(22, TOWARD_ONE, overflow);
 
-        assertThat(samples(game, new ScriptedRandom())).containsExactly(new Sample(new Point(0.5, 0.0), 0.25));
+        assertThat(samples(game, new ScriptedRandom()))
+                .containsExactly(new Sample(new Point(1.0 - Math.scalb(1.0, -21), 0.0), Math.scalb(1.0, -22)));
     }
 
     private static ChaosGame game(int iterations, AffineTransformation... affines) {
