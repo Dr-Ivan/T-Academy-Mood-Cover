@@ -78,6 +78,7 @@ final class BenchmarkCommand implements Callable<Integer> {
             if (Files.isDirectory(output)) {
                 throw new IOException("Путь к отчёту указывает на каталог " + output);
             }
+            PngWriter.rejectDirectoryTarget(request.output());
             var result = RenderBenchmark.measure(request.renderConfig(), request.seed(), counts);
             PngWriter.write(result.baselineImage(), request.output());
             format.write(output, request, result.measurements());

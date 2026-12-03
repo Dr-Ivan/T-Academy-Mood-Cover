@@ -22,28 +22,29 @@ final class PngRender {
     }
 
     static int renderAndWrite(RenderRequest request, PrintWriter errors) {
-        var config = request.renderConfig();
-        LOG.info(
-                "Рендер {}x{}, {} итераций, seed={}, threads={}",
-                config.width(),
-                config.height(),
-                config.iterationCount(),
-                request.seed(),
-                request.threads());
-
+        var output = request.output();
         try {
+            PngWriter.rejectDirectoryTarget(output);
+            var config = request.renderConfig();
+            LOG.info(
+                    "Рендер {}x{}, {} итераций, seed={}, threads={}",
+                    config.width(),
+                    config.height(),
+                    config.iterationCount(),
+                    request.seed(),
+                    request.threads());
             var renderer = new FlameRenderer();
             var image = request.threads() == 1
                     ? renderer.render(
                             config, new SplittableRandom(request.seed()), percent -> LOG.info("Генерация {}%", percent))
                     : renderer.render(config, request.seed(), request.threads());
-            LOG.info("Запись PNG в {}", request.output());
-            PngWriter.write(image, request.output());
+            LOG.info("Запись PNG в {}", output);
+            PngWriter.write(image, output);
             return ExitCode.OK;
         } catch (IllegalStateException e) {
             errors.println("Error: " + e.getMessage());
         } catch (IOException e) {
-            errors.println("Error: не удалось записать PNG в " + request.output() + ". " + e.getMessage());
+            errors.println("Error: не удалось записать PNG в " + output + ". " + e.getMessage());
         }
         return ExitCode.SOFTWARE;
     }
