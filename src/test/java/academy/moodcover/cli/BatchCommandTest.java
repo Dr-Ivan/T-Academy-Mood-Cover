@@ -85,7 +85,8 @@ class BatchCommandTest {
     @DisplayName("При сбое записи серия сохраняет уже готовые PNG и останавливается")
     void retainsCompletedImagesOnFailure(@TempDir Path tempDir) throws IOException {
         var covers = tempDir.resolve("covers");
-        Files.createDirectories(covers.resolve("chill-002.png"));
+        Files.createDirectories(covers.resolve("chill.png"));
+        Files.createDirectory(covers.resolve("chill-002.png"));
 
         var result = CliRunner.run(
                 tempDir,
@@ -104,7 +105,10 @@ class BatchCommandTest {
 
         assertThat(result.exitCode()).as("%s", result).isEqualTo(1);
         assertThat(result.stdout()).contains("chill-001.png", "seed=5");
-        assertThat(result.stderr()).contains("chill-002.png");
+        assertThat(result.stderr())
+                .contains("Рендер 32x24, 64 итераций, seed=5", "Путь к PNG указывает на каталог", "chill-002.png")
+                .doesNotContain("Рендер 32x24, 64 итераций, seed=6");
+        assertThat(covers.resolve("chill.png")).isDirectory();
         assertThat(covers.resolve("chill-001.png")).isRegularFile();
         assertThat(covers.resolve("chill-002.png")).isDirectory();
         assertThat(covers.resolve("chill-003.png")).doesNotExist();

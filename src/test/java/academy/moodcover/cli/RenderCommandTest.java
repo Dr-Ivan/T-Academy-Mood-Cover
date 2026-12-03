@@ -59,6 +59,21 @@ class RenderCommandTest {
         assertThat(Arrays.stream(pixels).allMatch(RenderCommandTest::isGray)).isTrue();
     }
 
+    @Test
+    @DisplayName("Путь к каталогу отклоняется до начала рендера")
+    void rejectsDirectoryBeforeRendering(@TempDir Path tempDir) throws IOException {
+        var output = Files.createDirectory(tempDir.resolve("folder.png"));
+        var result = CliRunner.run(
+                tempDir, null, "--width", "32", "--height", "24", "--iterations", "64", "--output", "folder.png");
+
+        assertThat(result.exitCode()).as("%s", result).isEqualTo(1);
+        assertThat(result.stdout()).isBlank();
+        assertThat(result.stderr())
+                .contains("Путь к PNG указывает на каталог", "folder.png")
+                .doesNotContain("Рендер ", "Запись PNG в ");
+        assertThat(output).isDirectory();
+    }
+
     private static boolean isGray(int rgb) {
         int red = (rgb >>> 16) & 0xff;
         int green = (rgb >>> 8) & 0xff;
