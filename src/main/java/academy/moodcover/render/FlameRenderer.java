@@ -1,11 +1,17 @@
 package academy.moodcover.render;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.SplittableRandom;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorCompletionService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.function.IntConsumer;
 import java.util.random.RandomGenerator;
 import org.jspecify.annotations.Nullable;
 
-/** Строит цветное изображение fractal flame в одном потоке. */
+/** Строит цветное изображение fractal flame. */
 public final class FlameRenderer {
 
     public BufferedImage render(RenderConfig config, RandomGenerator random) {
@@ -14,9 +20,60 @@ public final class FlameRenderer {
 
     /** Передаёт процент выполненной генерации на контрольных отметках. */
     public BufferedImage render(RenderConfig config, RandomGenerator random, @Nullable IntConsumer onProgress) {
+        return toImage(config, accumulate(config, config.iterationCount(), random, onProgress));
+    }
+
+    /** Строит изображение из воспроизводимых траекторий с заданным seed. */
+    public BufferedImage render(RenderConfig config, long seed, int threads) {
+        if (threads <= 0) {
+            throw new IllegalArgumentException("threads должен быть больше нуля");
+        }
+
+        var random = new SplittableRandom(seed);
+        int workers = Math.min(threads, config.iterationCount());
+        if (workers == 1) {
+            return render(config, random);
+        }
+
+        return toImage(config, accumulateInParallel(config, random, workers));
+    }
+
+    private static PixelAccumulator accumulate(
+            RenderConfig config, int iterations, RandomGenerator random, @Nullable IntConsumer onProgress) {
         var pixels = new PixelAccumulator(config, config.palette());
-        new ChaosGame(config).generate(random, pixels::add, onProgress);
-        return toImage(config, pixels);
+        new ChaosGame(config).generate(iterations, random, pixels::add, onProgress);
+        return pixels;
+    }
+
+    private static PixelAccumulator accumulateInParallel(RenderConfig config, SplittableRandom random, int workers) {
+        int iterationsPerWorker = config.iterationCount() / workers;
+        int remainder = config.iterationCount() % workers;
+        try (var executor = Executors.newFixedThreadPool(workers)) {
+            var completed = new ExecutorCompletionService<PixelAccumulator>(executor);
+            var tasks = new ArrayList<Future<PixelAccumulator>>();
+            try {
+                for (int worker = 0; worker < workers; worker++) {
+                    int iterations = iterationsPerWorker + (worker < remainder ? 1 : 0);
+                    var workerRandom = random.split();
+                    tasks.add(completed.submit(() -> accumulate(config, iterations, workerRandom, null)));
+                }
+
+                var merged = completed.take().get();
+                for (int worker = 1; worker < workers; worker++) {
+                    merged.mergeFrom(completed.take().get());
+                }
+                return merged;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("Рендер прерван", e);
+            } catch (ExecutionException e) {
+                throw new IllegalStateException("Ошибка при генерации траектории", e.getCause());
+            } finally {
+                for (var task : tasks) {
+                    task.cancel(true);
+                }
+            }
+        }
     }
 
     static BufferedImage toImage(RenderConfig config, PixelAccumulator pixels) {

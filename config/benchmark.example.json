@@ -1,0 +1,10 @@
+{
+  "preset": "chill",
+  "width": 1920,
+  "height": 1080,
+  "iterations": 10000000,
+  "seed": 5,
+  "palette": "warm",
+  "gamma": 2.2,
+  "symmetryLevel": 4
+}

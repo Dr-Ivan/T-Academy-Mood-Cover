@@ -5,7 +5,7 @@ import academy.moodcover.geometry.WeightedVariation;
 import java.util.List;
 import java.util.Objects;
 
-/** Параметры однопоточного рендера. */
+/** Параметры генерации изображения. */
 public record RenderConfig(
         int width,
         int height,
