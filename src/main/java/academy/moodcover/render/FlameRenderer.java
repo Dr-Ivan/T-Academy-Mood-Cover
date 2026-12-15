@@ -1,14 +1,21 @@
 package academy.moodcover.render;
 
 import java.awt.image.BufferedImage;
+import java.util.function.IntConsumer;
 import java.util.random.RandomGenerator;
+import org.jspecify.annotations.Nullable;
 
 /** Строит цветное изображение fractal flame в одном потоке. */
 public final class FlameRenderer {
 
     public BufferedImage render(RenderConfig config, RandomGenerator random) {
-        var pixels = new PixelAccumulator(config, Palette.WARM);
-        new ChaosGame(config).generate(random, pixels::add);
+        return render(config, random, null);
+    }
+
+    /** Передаёт процент выполненной генерации на контрольных отметках. */
+    public BufferedImage render(RenderConfig config, RandomGenerator random, @Nullable IntConsumer onProgress) {
+        var pixels = new PixelAccumulator(config, config.palette());
+        new ChaosGame(config).generate(random, pixels::add, onProgress);
         return toImage(config, pixels);
     }
 

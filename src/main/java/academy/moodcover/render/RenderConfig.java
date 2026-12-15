@@ -3,6 +3,7 @@ package academy.moodcover.render;
 import academy.moodcover.geometry.AffineTransformation;
 import academy.moodcover.geometry.WeightedVariation;
 import java.util.List;
+import java.util.Objects;
 
 /** Параметры однопоточного рендера. */
 public record RenderConfig(
@@ -12,7 +13,8 @@ public record RenderConfig(
         int symmetryLevel,
         double gamma,
         List<AffineTransformation> affineTransformations,
-        List<WeightedVariation> variations) {
+        List<WeightedVariation> variations,
+        Palette palette) {
 
     public RenderConfig {
         requirePositive("width", width);
@@ -37,6 +39,7 @@ public record RenderConfig(
         if (variations.isEmpty()) {
             throw new IllegalArgumentException("Нужна хотя бы одна вариация");
         }
+        Objects.requireNonNull(palette, "palette");
     }
 
     private static void requirePositive(String name, int value) {
