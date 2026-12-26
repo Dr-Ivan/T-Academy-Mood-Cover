@@ -18,9 +18,6 @@ final class PngRender {
     private PngRender() {}
 
     static void validate(RenderRequest request) {
-        if (request.threads() != 1) {
-            throw new IllegalArgumentException("Для рендера MR2 укажи --threads 1, задано " + request.threads());
-        }
         PngWriter.validateOutputPath(request.output());
     }
 
@@ -30,22 +27,25 @@ final class PngRender {
             PngWriter.rejectDirectoryTarget(output);
             var config = request.renderConfig();
             LOG.info(
-                    "Рендер {}x{}, {} итераций, seed={}",
+                    "Рендер {}x{}, {} итераций, seed={}, threads={}",
                     config.width(),
                     config.height(),
                     config.iterationCount(),
-                    request.seed());
-            var image = new FlameRenderer()
-                    .render(
-                            config,
-                            new SplittableRandom(request.seed()),
-                            percent -> LOG.info("Генерация {}%", percent));
+                    request.seed(),
+                    request.threads());
+            var renderer = new FlameRenderer();
+            var image = request.threads() == 1
+                    ? renderer.render(
+                            config, new SplittableRandom(request.seed()), percent -> LOG.info("Генерация {}%", percent))
+                    : renderer.render(config, request.seed(), request.threads());
             LOG.info("Запись PNG в {}", output);
             PngWriter.write(image, output);
             return ExitCode.OK;
+        } catch (IllegalStateException e) {
+            errors.println("Error: " + e.getMessage());
         } catch (IOException e) {
             errors.println("Error: не удалось записать PNG в " + output + ". " + e.getMessage());
-            return ExitCode.SOFTWARE;
         }
+        return ExitCode.SOFTWARE;
     }
 }

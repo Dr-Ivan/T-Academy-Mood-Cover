@@ -2,12 +2,8 @@ package academy.moodcover.io;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.util.Objects;
 import javax.imageio.ImageIO;
 
 /** Сохраняет готовое изображение в PNG. */
@@ -35,25 +31,12 @@ public final class PngWriter {
         validateOutputPath(target);
         rejectDirectoryTarget(target);
 
-        Path directory = Files.createDirectories(Objects.requireNonNull(target.getParent()));
-        Path temporary = Files.createTempFile(directory, ".moodcover-", ".tmp");
-        try {
+        AtomicFileWriter.write(target, temporary -> {
             try (var stream = Files.newOutputStream(temporary)) {
                 if (!ImageIO.write(image, "png", stream)) {
                     throw new IOException("В этой JVM отсутствует кодировщик PNG");
                 }
             }
-            replace(temporary, target);
-        } finally {
-            Files.deleteIfExists(temporary);
-        }
-    }
-
-    private static void replace(Path source, Path target) throws IOException {
-        try {
-            Files.move(source, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-        } catch (AtomicMoveNotSupportedException | FileAlreadyExistsException e) {
-            Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);
-        }
+        });
     }
 }

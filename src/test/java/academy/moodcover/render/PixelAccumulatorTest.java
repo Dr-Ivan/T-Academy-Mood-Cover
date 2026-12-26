@@ -65,6 +65,34 @@ class PixelAccumulatorTest {
                 .withMessageContaining("RGB");
     }
 
+    @Test
+    @DisplayName("Слияние буферов складывает попадания и суммы RGB по пикселям")
+    void mergesHitsAndColorSums() {
+        var config = config(3, 3, 4, 1);
+        var target = new PixelAccumulator(config, Palette.WARM);
+        var source = new PixelAccumulator(config, Palette.WARM);
+        var center = new Point(0.0, 0.0);
+
+        target.add(center, 0.0);
+        source.add(center, 1.0);
+        source.add(center, 1.0);
+        source.add(new Point(-0.5, 0.5), 1.0);
+
+        target.mergeFrom(source);
+
+        assertThat(occupiedPixels(target, 9)).containsExactly(0, 4);
+        assertThat(target.hitsAt(4)).isEqualTo(3L);
+        assertThat(target.redSumAt(4)).isEqualTo(738L);
+        assertThat(target.greenSumAt(4)).isEqualTo(491L);
+        assertThat(target.blueSumAt(4)).isEqualTo(341L);
+
+        assertThat(target.hitsAt(0)).isEqualTo(1L);
+        assertThat(target.redSumAt(0)).isEqualTo(255L);
+        assertThat(target.greenSumAt(0)).isEqualTo(210L);
+        assertThat(target.blueSumAt(0)).isEqualTo(125L);
+        assertThat(source.hitsAt(4)).isEqualTo(2L);
+    }
+
     private static int[] occupiedPixels(PixelAccumulator pixels, int pixelCount) {
         return IntStream.range(0, pixelCount)
                 .filter(index -> pixels.hitsAt(index) > 0)

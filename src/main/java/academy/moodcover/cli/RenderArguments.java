@@ -42,7 +42,7 @@ final class RenderArguments {
     @Option(names = "--seed", paramLabel = "N", description = "Начальное состояние генератора случайных чисел.")
     private @Nullable Long seed;
 
-    @Option(names = "--threads", paramLabel = "N", description = "Число потоков. В MR2 рендер использует 1 поток.")
+    @Option(names = "--threads", paramLabel = "N", description = "Число потоков.")
     private @Nullable Integer threads;
 
     @Option(names = "--output", paramLabel = "FILE", description = "Выходной файл .png.")

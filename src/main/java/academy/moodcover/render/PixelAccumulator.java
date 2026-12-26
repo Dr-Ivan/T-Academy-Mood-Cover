@@ -49,6 +49,20 @@ final class PixelAccumulator {
         }
     }
 
+    /** Добавляет попадания и суммы RGB из буфера с теми же размерами кадра. */
+    void mergeFrom(PixelAccumulator source) {
+        if (width != source.width || height != source.height) {
+            throw new IllegalArgumentException("Размеры кадров при слиянии должны совпадать");
+        }
+
+        for (int index = 0; index < hits.length; index++) {
+            hits[index] += source.hits[index];
+            redSums[index] += source.redSums[index];
+            greenSums[index] += source.greenSums[index];
+            blueSums[index] += source.blueSums[index];
+        }
+    }
+
     long hitsAt(int index) {
         return hits[index];
     }

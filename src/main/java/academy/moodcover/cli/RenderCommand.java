@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.Objects;
 import java.util.concurrent.Callable;
 import org.jspecify.annotations.Nullable;
+import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.ExitCode;
 import picocli.CommandLine.Mixin;
@@ -16,17 +17,25 @@ import picocli.CommandLine.Spec;
         name = "mood-cover",
         mixinStandardHelpOptions = true,
         version = RenderCommand.VERSION,
-        subcommands = BatchCommand.class,
+        subcommands = {BatchCommand.class, BenchmarkCommand.class},
         description = "Генерирует fractal flame и сохраняет его в PNG.")
 public final class RenderCommand implements Callable<Integer> {
 
-    static final String VERSION = "MoodCover MR2";
+    static final String VERSION = "MoodCover MR3";
 
     @Mixin
     private final RenderArguments arguments = new RenderArguments();
 
     @Spec
     private @Nullable CommandSpec spec;
+
+    static void requireSubcommandOptions(CommandLine commandLine, String message) {
+        var parent = commandLine.getParent();
+        var parseResult = parent == null ? null : parent.getParseResult();
+        if (parseResult != null && !parseResult.matchedOptions().isEmpty()) {
+            throw new IllegalArgumentException(message);
+        }
+    }
 
     public RenderRequest resolveRequest() throws IOException {
         return arguments.resolve();

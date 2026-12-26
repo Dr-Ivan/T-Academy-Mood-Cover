@@ -24,7 +24,7 @@ class BatchCommandTest {
     @DisplayName("Серия создаёт три PNG с воспроизводимыми seed")
     void rendersReplayableSequence(@TempDir Path tempDir) throws IOException {
         var config = Files.writeString(tempDir.resolve("cover.json"), """
-                {"width":48,"height":36,"iterations":250,"seed":50}
+                {"width":48,"height":36,"iterations":250,"seed":50,"threads":2}
                 """);
         var result = CliRunner.run(
                 tempDir,
