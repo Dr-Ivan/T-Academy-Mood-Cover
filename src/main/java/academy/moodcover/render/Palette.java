@@ -1,8 +1,12 @@
 package academy.moodcover.render;
 
 /** Градиент для перевода позиции в палитре в RGB. */
-enum Palette {
-    WARM(0xe4475b, 0xffd27d);
+public enum Palette {
+    WARM(0xe4475b, 0xffd27d),
+    COLD(0x3056b5, 0x8ce8f8),
+    NEON(0xff0aac, 0x6927ff),
+    PASTEL(0xb8b2ee, 0xffcfdc),
+    MONO(0x585858, 0xf0f0f0);
 
     static final int MAX_CHANNEL = 0xff;
 

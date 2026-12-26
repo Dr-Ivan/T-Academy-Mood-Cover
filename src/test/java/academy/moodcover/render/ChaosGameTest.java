@@ -55,7 +55,14 @@ class ChaosGameTest {
 
     private static ChaosGame game(int iterations, AffineTransformation... affines) {
         return new ChaosGame(new RenderConfig(
-                1, 1, iterations, 1, 1, List.of(affines), List.of(new WeightedVariation(Variation.HORSESHOE, 1.0))));
+                1,
+                1,
+                iterations,
+                1,
+                1,
+                List.of(affines),
+                List.of(new WeightedVariation(Variation.HORSESHOE, 1.0)),
+                Palette.WARM));
     }
 
     private static List<Sample> samples(ChaosGame game, RandomGenerator random) {

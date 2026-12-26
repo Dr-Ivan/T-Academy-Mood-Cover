@@ -69,6 +69,7 @@ class ToneMappingTest {
                 1,
                 gamma,
                 List.of(new AffineTransformation(1.0, 0.0, 0.0, 0.0, 1.0, 0.0)),
-                List.of(new WeightedVariation(Variation.HORSESHOE, 1.0)));
+                List.of(new WeightedVariation(Variation.HORSESHOE, 1.0)),
+                Palette.WARM);
     }
 }
